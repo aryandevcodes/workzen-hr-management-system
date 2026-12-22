@@ -6,7 +6,7 @@ import lombok.*;
 
 @Entity
 @Table(name = "leave_balances", uniqueConstraints = {
-    @UniqueConstraint(columnNames = {"employee_id", "leave_type_id", "year"})
+    @UniqueConstraint(columnNames = {"employee_id", "leave_type_id", "leave_year"})
 })
 @Data
 @EqualsAndHashCode(callSuper = false)
@@ -24,7 +24,7 @@ public class LeaveBalance extends BaseEntity {
     @JoinColumn(name = "leave_type_id", nullable = false)
     private LeaveType leaveType;
     
-    @Column(nullable = false)
+    @Column(name = "leave_year", nullable = false)
     private Integer year;
     
     @Column(name = "total_allocated", nullable = false)

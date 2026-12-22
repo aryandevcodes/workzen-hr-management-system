@@ -2,6 +2,7 @@ package com.workzen.controller;
 
 import com.workzen.service.EmailService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -11,6 +12,7 @@ import org.thymeleaf.context.Context;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
+@Profile("dev")
 @RestController
 @RequestMapping("/api/test/email")
 @RequiredArgsConstructor

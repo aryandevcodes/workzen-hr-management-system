@@ -259,8 +259,6 @@ public class AuthController {
             Authentication authentication
     ) {
         try {
-            System.out.println("Change password request received for email: " + request.getEmail());
-            
             // Get employee - either from authentication or by email
             Employee employee;
             
@@ -268,39 +266,24 @@ public class AuthController {
                 !(authentication.getPrincipal() instanceof String)) {
                 // User is authenticated
                 employee = (Employee) authentication.getPrincipal();
-                System.out.println("User authenticated via token: " + employee.getEmail());
             } else {
                 // User is not authenticated (first-time login) - find by email if provided in request
-                // For this case, we need the email in the request
                 if (request.getEmail() == null || request.getEmail().isEmpty()) {
-                    System.out.println("Email missing in request for unauthenticated user");
                     return ResponseEntity.badRequest().body(new ErrorResponse("Email is required for password change"));
                 }
                 
-                System.out.println("Looking up employee by email: " + request.getEmail());
                 Optional<Employee> employeeOpt = employeeService.findByEmail(request.getEmail());
                 if (employeeOpt.isEmpty()) {
-                    System.out.println("Employee not found for email: " + request.getEmail());
                     return ResponseEntity.badRequest().body(new ErrorResponse("Employee not found"));
                 }
                 employee = employeeOpt.get();
-                System.out.println("Found employee: " + employee.getEmail() + ", isFirstLogin: " + employee.getIsFirstLogin());
             }
             
             // Validate current password
-            System.out.println("Validating current password for: " + employee.getEmail());
-            System.out.println("Current password from request (length): " + request.getCurrentPassword().length());
-            System.out.println("Stored password hash (first 20 chars): " + employee.getPassword().substring(0, Math.min(20, employee.getPassword().length())));
-            
             boolean passwordMatches = passwordEncoder.matches(request.getCurrentPassword(), employee.getPassword());
-            System.out.println("Password match result: " + passwordMatches);
-            
             if (!passwordMatches) {
-                System.out.println("Password validation failed for: " + employee.getEmail());
                 return ResponseEntity.badRequest().body(new ErrorResponse("Current password is incorrect"));
             }
-            
-            System.out.println("Password validated successfully for: " + employee.getEmail());
             
             // Validate new password and confirm password match
             if (!request.getNewPassword().equals(request.getConfirmPassword())) {

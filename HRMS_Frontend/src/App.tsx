@@ -19,6 +19,7 @@ import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import ChangePassword from "./pages/ChangePassword";
 import Profile from "./pages/Profile";
+import PolicyAssistant from "./pages/PolicyAssistant";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -112,6 +113,14 @@ const App = () => (
               element={
                 <ProtectedRoute requiredRoles={['ADMIN', 'HR_MANAGER']}>
                   <Layout><Reports /></Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/policy-assistant"
+              element={
+                <ProtectedRoute>
+                  <Layout><PolicyAssistant /></Layout>
                 </ProtectedRoute>
               }
             />

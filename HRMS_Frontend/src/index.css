@@ -2,113 +2,96 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+/* WorkZen Glassmorphic Design System — HSL Tokens */
 
 @layer base {
   :root {
-    --background: 210 20% 98%;
-    --foreground: 215 25% 15%;
+    --background: 222 47% 97%;
+    --foreground: 222 47% 11%;
 
     --card: 0 0% 100%;
-    --card-foreground: 215 25% 15%;
+    --card-foreground: 222 47% 11%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 215 25% 15%;
+    --popover-foreground: 222 47% 11%;
 
-    --primary: 217 91% 60%;
+    --primary: 221 83% 53%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 17% 95%;
-    --secondary-foreground: 215 25% 15%;
+    --secondary: 214 32% 94%;
+    --secondary-foreground: 222 47% 15%;
 
-    --muted: 210 17% 95%;
-    --muted-foreground: 215 15% 45%;
+    --muted: 214 32% 93%;
+    --muted-foreground: 215 16% 42%;
 
-    --accent: 189 94% 43%;
+    --accent: 192 91% 42%;
     --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 84% 60%;
+    --destructive: 0 84% 58%;
     --destructive-foreground: 0 0% 100%;
 
-    --success: 142 71% 45%;
+    --success: 152 69% 40%;
     --success-foreground: 0 0% 100%;
 
     --warning: 38 92% 50%;
     --warning-foreground: 0 0% 100%;
 
-    --border: 214 20% 88%;
-    --input: 214 20% 88%;
-    --ring: 217 91% 60%;
+    --border: 214 32% 88%;
+    --input: 214 32% 86%;
+    --ring: 221 83% 53%;
 
-    --radius: 0.5rem;
+    --radius: 0.9rem;
 
-    --sidebar-background: 217 91% 60%;
-    --sidebar-foreground: 0 0% 100%;
-    --sidebar-primary: 0 0% 100%;
-    --sidebar-primary-foreground: 217 91% 60%;
-    --sidebar-accent: 217 91% 55%;
+    --sidebar-background: 224 71% 14%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 221 83% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 224 55% 22%;
     --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 217 91% 55%;
-    --sidebar-ring: 0 0% 100%;
+    --sidebar-border: 224 40% 28%;
+    --sidebar-ring: 221 83% 60%;
 
-    --chart-1: 217 91% 60%;
-    --chart-2: 189 94% 43%;
-    --chart-3: 142 71% 45%;
+    --chart-1: 221 83% 53%;
+    --chart-2: 192 91% 42%;
+    --chart-3: 152 69% 40%;
     --chart-4: 38 92% 50%;
-    --chart-5: 270 60% 60%;
+    --chart-5: 262 83% 58%;
   }
 
   .dark {
-    --background: 215 28% 12%;
-    --foreground: 210 20% 95%;
+    --background: 224 48% 8%;
+    --foreground: 210 40% 96%;
 
-    --card: 215 25% 15%;
-    --card-foreground: 210 20% 95%;
+    --card: 224 40% 13%;
+    --card-foreground: 210 40% 96%;
 
-    --popover: 215 25% 15%;
-    --popover-foreground: 210 20% 95%;
+    --popover: 224 40% 13%;
+    --popover-foreground: 210 40% 96%;
 
     --primary: 217 91% 60%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 215 25% 20%;
-    --secondary-foreground: 210 20% 95%;
+    --secondary: 222 32% 18%;
+    --secondary-foreground: 210 40% 96%;
 
-    --muted: 215 25% 20%;
-    --muted-foreground: 215 15% 60%;
+    --muted: 222 32% 18%;
+    --muted-foreground: 215 20% 65%;
 
-    --accent: 189 94% 43%;
+    --accent: 192 91% 45%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --success: 142 71% 45%;
+    --success: 152 69% 42%;
     --success-foreground: 0 0% 100%;
 
     --warning: 38 92% 50%;
     --warning-foreground: 0 0% 100%;
 
-    --border: 215 20% 25%;
-    --input: 215 20% 25%;
+    --border: 222 26% 24%;
+    --input: 222 26% 24%;
     --ring: 217 91% 60%;
-
-    --sidebar-background: 215 28% 12%;
-    --sidebar-foreground: 210 20% 95%;
-    --sidebar-primary: 217 91% 60%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 215 25% 20%;
-    --sidebar-accent-foreground: 210 20% 95%;
-    --sidebar-border: 215 20% 25%;
-    --sidebar-ring: 217 91% 60%;
-
-    --chart-1: 217 91% 60%;
-    --chart-2: 189 94% 43%;
-    --chart-3: 142 71% 45%;
-    --chart-4: 38 92% 50%;
-    --chart-5: 270 60% 60%;
   }
 }
 
@@ -118,13 +101,88 @@ All colors MUST be HSL.
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    background-image:
+      radial-gradient(circle at 12% 14%, rgba(59, 130, 246, 0.16), transparent 36%),
+      radial-gradient(circle at 86% 18%, rgba(6, 182, 212, 0.15), transparent 34%),
+      radial-gradient(circle at 72% 84%, rgba(99, 102, 241, 0.14), transparent 38%),
+      radial-gradient(circle at 20% 82%, rgba(16, 185, 129, 0.10), transparent 34%),
+      linear-gradient(135deg, #f0f5ff 0%, #f8fafc 45%, #eef2ff 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
   }
 
-  /* Ensure SVG icons don't inherit text properties */
   svg {
     display: inline-block;
     vertical-align: middle;
     flex-shrink: 0;
   }
+}
+
+@layer components {
+  .glass-panel {
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    box-shadow:
+      0 10px 30px -12px rgba(15, 23, 42, 0.10),
+      0 1px 2px rgba(15, 23, 42, 0.04),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+
+  .glass-sidebar {
+    background: linear-gradient(165deg, rgba(15, 23, 42, 0.90) 0%, rgba(30, 41, 82, 0.88) 55%, rgba(15, 23, 42, 0.92) 100%);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border-right: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 8px 0 32px -12px rgba(15, 23, 42, 0.25);
+  }
+
+  .glass-header {
+    background: rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow: 0 4px 20px -10px rgba(15, 23, 42, 0.08);
+  }
+
+  .glass-input {
+    background: rgba(255, 255, 255, 0.68);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    transition: all 0.2s ease;
+  }
+
+  .glass-input:focus-visible {
+    background: rgba(255, 255, 255, 0.92);
+    border-color: rgba(59, 130, 246, 0.6);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+  }
+
+  .aurora-bg {
+    background-image:
+      radial-gradient(circle at 18% 20%, rgba(59, 130, 246, 0.32), transparent 40%),
+      radial-gradient(circle at 82% 22%, rgba(6, 182, 212, 0.28), transparent 38%),
+      radial-gradient(circle at 60% 82%, rgba(99, 102, 241, 0.30), transparent 42%),
+      linear-gradient(135deg, #0f172a 0%, #1e293b 48%, #172554 100%);
+  }
+}
+
+/* Refined translucent scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.32);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.5);
 }

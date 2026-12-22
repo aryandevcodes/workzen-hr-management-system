@@ -38,11 +38,7 @@ export default function PerformanceReviewDialog() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
 
-  // Debug: Log current user info
-  console.log('Current User:', user);
-  console.log('Current User Role:', user?.role);
-
-    // Fetch all employees (always fetch, not just when dialog is open)
+  // Fetch all employees (always fetch, not just when dialog is open)
   const { data: employeesData, isLoading: employeesLoading, error: employeesError } = useQuery({
     queryKey: ['employees-for-review'],
     queryFn: () => employeeApi.getAll({ page: 0, size: 100 }),
@@ -52,18 +48,6 @@ export default function PerformanceReviewDialog() {
   const employees = (employeesData?.content || []).filter((emp: any) => 
     emp.role === 'HR_MANAGER' || emp.role === 'EMPLOYEE'
   );
-
-  // Debug logging
-  console.log('Employees Data:', employeesData);
-  console.log('Filtered Employees:', employees);
-  console.log('Loading:', employeesLoading);
-  console.log('Error:', employeesError);
-  if (employeesError) {
-    console.log('Error Details:', JSON.stringify(employeesError, null, 2));
-  }
-
-  console.log('Employees Data:', employeesData);
-  console.log('Filtered Employees:', employees);
 
   const form = useForm<PerformanceReviewFormValues>({
     resolver: zodResolver(performanceReviewSchema),

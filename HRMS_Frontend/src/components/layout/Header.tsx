@@ -51,13 +51,13 @@ export default function Header() {
   };
 
   return (
-    <header className="flex h-16 items-center justify-between border-b border-border bg-card px-6">
+    <header className="glass-header sticky top-0 z-20 flex h-16 items-center justify-between px-6">
       <div className="flex flex-1 items-center gap-4">
-        <div className="relative w-96">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <div className="relative w-full max-w-sm">
+          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
           <Input
             placeholder="Search employees, departments..."
-            className="pl-9"
+            className="glass-input rounded-full pl-10 text-sm"
           />
         </div>
       </div>
@@ -67,19 +67,19 @@ export default function Header() {
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger asChild>
-              <div className="relative flex items-center justify-center">
+              <div className="relative flex items-center gap-2 rounded-full border border-white/70 bg-white/60 px-3 py-1.5 backdrop-blur-md shadow-sm">
                 {todayAttendance ? (
                   <>
-                    {/* Green Glowing Circle */}
-                    <div className="relative">
-                      <div className="h-8 w-8 rounded-full bg-green-500 animate-pulse shadow-lg shadow-green-500/50"></div>
-                      <div className="absolute inset-0 h-4 w-4 rounded-full bg-green-500 opacity-75 animate-ping"></div>
-                    </div>
+                    <span className="relative flex h-2.5 w-2.5">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                      <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                    </span>
+                    <span className="text-xs font-medium text-emerald-700">Checked in</span>
                   </>
                 ) : (
                   <>
-                    {/* Red Circle */}
-                    <div className="h-8 w-8 rounded-full bg-red-500 shadow-md shadow-red-500/50"></div>
+                    <span className="inline-flex h-2.5 w-2.5 rounded-full bg-rose-500" />
+                    <span className="text-xs font-medium text-rose-700">Not checked in</span>
                   </>
                 )}
               </div>

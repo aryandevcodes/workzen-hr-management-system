@@ -2,6 +2,8 @@ HELP.md
 HRMS_Frontend/node_modules/
 HRMS_Frontend/dist/
 HRMS_Frontend/.env*
+.env
+.env.local
 HRMS_Frontend/.next/
 HRMS_Frontend/.turbo/
 HRMS_Frontend/.cache/

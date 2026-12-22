@@ -1,176 +1,149 @@
-# WorkZen HRMS (HRMS_1.0) — Detailed README
+# WorkZen HRMS
 
-This repository contains the WorkZen Human Resource Management System (HRMS) — a full-stack web application for employee, attendance, leave and payroll management.
+**WorkZen** is a full-stack **Human Resource Management System (HRMS)** built with **Java 21, Spring Boot 3.5, Spring AI, PostgreSQL (`pgvector`), React 18, TypeScript, and Tailwind CSS** featuring a modern **glassmorphism UI**, **4-role RBAC**, Indian payroll & TDS computation, and an **RBAC-scoped HR Policy AI Assistant (RAG)**.
 
-Overview
+> Finalist — **IIT Gandhinagar × Odoo Hackathon 2025**
 
-- Backend: Spring Boot (Java 21), JWT-based authentication, PostgreSQL
-- Frontend: React + TypeScript (Vite), Tailwind CSS, shadcn UI components, TanStack Query
+---
 
-Structure
-<video controls src="docs/km_20251109_360p_60f_20251109_135236.mp4" title="Title"></video>
-- `HRMS_Frontend/` — React frontend
-  - `src/` — application code
-  - `src/lib/api.ts` — API wrappers used by UI
-  - `src/contexts/AuthContext.tsx` — manages auth state and tokens
+## Screenshots
 
-- `src/main/java/com/workzen/` — Spring Boot backend
-  - `controller/` — REST controllers (e.g., `AttendanceController.java`)
-  - `service/` — business logic
-  - `repository/` — data access (Spring Data JPA)
-  - `entity/` — JPA entities
-  - `dto/` — DTO objects
+| Login (Aurora Glassmorphism) | Dashboard |
+| :---: | :---: |
+| ![WorkZen Login](docs/screenshots/login.png) | ![WorkZen Dashboard](docs/screenshots/dashboard.png) |
 
-- `uploads/` — uploaded files (company logos, documents, profile pictures)
+| Policy AI Assistant (RBAC-Scoped RAG) | Payroll Management |
+| :---: | :---: |
+| ![WorkZen Policy AI](docs/screenshots/policy-ai.png) | ![WorkZen Payroll](docs/screenshots/payroll.png) |
 
-Quick start (development)
+---
 
-Prerequisites
+## Key Features
 
+- **Glassmorphic SaaS Interface:** Frosted-glass cards, translucent top bar, dark gradient glass sidebar, ambient aurora login canvas, and responsive layouts with **zero console noise** and form validation via `react-hook-form` + `zod`.
+- **RBAC-Scoped HR Policy AI (Spring AI RAG):**
+  - Upload PDF policies (`ADMIN` / `HR_MANAGER`) extracted via **Apache PDFBox** and chunked at word/newline boundaries (`TextChunker`).
+  - 768-dimension embeddings generated via **Google Gemini (`gemini-embedding-001`)** and stored in **Supabase PostgreSQL `pgvector`**.
+  - Strict role-filtered retrieval (`allowedRole in ['ALL', role]`; `ADMIN` sees all) so restricted documents never leak to unauthorized roles in either the UI or vector search.
+  - Grounded LLM answers rendered with an XSS-safe formatter supporting headings, bullet lists, inline code, and styled Markdown tables.
+- **Role-Based Access Control (4 Roles):** `ADMIN`, `HR_MANAGER`, `PAYROLL_OFFICER`, and `EMPLOYEE`, enforced across JWT authentication, Spring Security endpoints, and sidebar navigation.
+- **Workforce & Operations:** Employee onboarding, attendance check-in/check-out with live header status indicator, leave approvals (`leave_year` schema-safe balances), performance reviews, and reporting.
+- **Indian Payroll & TDS Engine:** Configurable salary components (Basic, HRA, allowances, PF), tax-slab TDS calculations, payrun generation, CSV export, and client-side PDF payslips.
+- **13 Relational JPA Entities** including `HrPolicyDocument` for RAG policy metadata.
+
+---
+
+## Tech Stack
+
+- **Backend:** Java 21, Spring Boot 3.5.7, Spring Security 6 (JWT), Spring Data JPA / Hibernate, Spring AI 1.0.0 (`pgvector` + OpenAI-compatible chat via Groq), Apache PDFBox 3.0.4, Maven
+- **Database:** PostgreSQL 15+ / Supabase with `pgvector` (H2 used strictly for `test` scope)
+- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, shadcn/ui, TanStack Query, React Hook Form, Zod, Axios
+- **Testing:** JUnit 5, Mockito (`./mvnw test` — 11 tests passing)
+
+---
+
+## Project Structure
+
+```text
+workzen-hr-management-system/
+├── src/main/java/com/workzen/
+│   ├── ai/                  # Spring AI RAG (controllers, services, GeminiEmbeddingModel, TextChunker)
+│   ├── config/              # SecurityConfig (env-driven CORS), DataInitializer (!test profile)
+│   ├── controller/          # REST controllers (auth, employees, attendance, leave, payroll, reviews)
+│   ├── entity/              # 13 JPA entities (incl. HrPolicyDocument)
+│   ├── repository/          # Spring Data JPA repositories
+│   └── service/             # Business logic & NoOpEmailService fallback
+├── src/test/                # Unit & context tests (TDS, TextChunker, Spring Boot context)
+├── HRMS_Frontend/           # React + TypeScript + Glassmorphism Vite frontend
+│   └── src/
+│       ├── components/      # Layout (Sidebar, Header), shadcn/ui cards, dialogs
+│       ├── contexts/        # AuthContext (JWT & role helpers)
+│       ├── lib/             # API wrappers & PDF payslip generator
+│       └── pages/           # Dashboard, Employees, Attendance, Leave, Payroll, PolicyAssistant, etc.
+├── docs/
+│   ├── screenshots/         # UI screenshots embedded in README
+│   ├── workzen_hrms ER-Diagram.png
+│   └── *.pdf                # Sample HR policy PDFs for RAG testing
+└── .env.example             # Environment variable template (never commit .env)
+```
+
+---
+
+## Quick Start
+
+### 1. Prerequisites
 - Java 21 (JDK)
-- Maven (project includes `mvnw` wrapper)
-- Node 18+ and npm
-- PostgreSQL (or other database configured in application.properties)
+- Node.js 18+ and npm
+- PostgreSQL 15+ with `pgvector` (e.g., Supabase)
 
-Run the backend
+### 2. Configure Environment Variables
+Copy `.env.example` to `.env` (gitignored) and provide your values:
 
-Open a PowerShell terminal in the repository root and run:
+```env
+DB_URL=jdbc:postgresql://<host>:5432/postgres?sslmode=require
+DB_USERNAME=postgres
+DB_PASSWORD=<your-db-password>
+JWT_SECRET=<base64-512-bit-secret>
+APP_CORS_ORIGINS=http://localhost:8080,http://localhost:5173,http://localhost:3000
 
+# Spring AI Policy RAG
+AI_ENABLED=true
+PGVECTOR_INIT_SCHEMA=true
+OPENAI_BASE_URL=https://api.groq.com/openai
+OPENAI_API_KEY=<your-groq-api-key>
+CHAT_MODEL=openai/gpt-oss-120b
+GEMINI_API_KEY=<your-gemini-api-key>
+```
+
+### 3. Run the Backend (`:8081`)
 ```powershell
-# Build and start backend
-./mvnw clean package -DskipTests
 ./mvnw spring-boot:run
 ```
 
-The backend usually listens on port `8081` (see `src/main/resources/application.properties`).
-
-Run the frontend
-
+### 4. Run the Frontend (`:8080`)
 ```powershell
-cd .\HRMS_Frontend
+cd HRMS_Frontend
 npm install
 npm run dev
 ```
 
-Vite dev server typically serves the frontend at `http://localhost:5173`.
+Open `http://localhost:8080` in your browser. Set `VITE_API_BASE_URL` in `HRMS_Frontend/.env` if your backend runs on a different host/port (defaults to `http://localhost:8081/api`).
 
-Set the frontend to talk to the backend by setting the environment variable `VITE_API_BASE_URL` (defaults to `http://localhost:8081/api`). You can create a `.env` file in `HRMS_Frontend` with:
-
-```
-VITE_API_BASE_URL=http://localhost:8081/api
-```
-
-Authentication
-
-- Login endpoint returns a JWT access token and `user` object. The frontend stores these in `localStorage` as `accessToken` and `user`.
-- `AuthContext` initializes auth state from `localStorage` and exposes `login`, `logout`, and `hasRole` helpers.
-
-Important endpoints (summary)
-
-Authentication
-
-- `POST /api/auth/login` — authenticate and receive JWT + user info
-
-Employees
-
-- `GET /api/employees`
-- `GET /api/employees/{id}`
-- `GET /api/employees/statistics` — used by Dashboard
-
-Attendance
-
-- `POST /api/attendance/check-in` — check-in for authenticated user
-- `PATCH /api/attendance/check-out` — check-out for authenticated user
-- `GET /api/attendance/today` — get today's attendance for authenticated user
-- `GET /api/attendance/today/all` — get team status (active employees with their attendance status)
-- `GET /api/attendance/my-attendance` — fetch attendance for user in date range
-
-Leaves
-
-- `GET /api/leave-applications`
-- `POST /api/leave-applications`
-- `PATCH /api/leave-applications/{id}/approve`
-- `PATCH /api/leave-applications/{id}/reject`
-
-Common issues & troubleshooting
-
-1) 404/No static resource for `/api/...`
-
-If logs show `No static resource api/attendance/today/all`, your Spring app is treating the path as a static resource. Check:
-
-- `AttendanceController` is annotated with `@RestController` and mapped with `@RequestMapping("/api/attendance")`.
-- Your main application class (`WorkZenHrmsApplication`) is in a package that includes `com.workzen` so component scanning picks up controllers.
-- No custom static resource handlers in `WebMvcConfigurer` overshadow `/api/**`.
-
-2) 500 errors in attendance endpoints
-
-- Inspect the backend logs for stack traces. Often the cause is a repository query or missing DB data.
-- Verify `attendanceRepository.findByEmployeeAndDate(...)` implementations and `leaveApplicationRepository` queries.
-- Confirm the DB has employees and attendance/leave data for the requested date.
-
-3) Frontend runtime errors (example: `lastMonthStats is not defined`)
-
-- This can happen when frontend code expects an API that doesn't accept the same parameters. Adjust the frontend call or extend the backend API to accept query params.
-
-Helpful developer commands
-
-- Run backend tests:
-
+### 5. Build & Test
 ```powershell
+# Backend tests (uses isolated H2 test profile)
 ./mvnw test
-```
 
-- Build frontend for production (from `HRMS_Frontend`):
-
-```powershell
+# Frontend production build
+cd HRMS_Frontend
 npm run build
 ```
 
-- Run frontend lint or tests: see `HRMS_Frontend/package.json` for available scripts.
+---
 
-Extending the project
+## Key API Summary
 
-- Backend: add controllers under `src/main/java/com/workzen/controller`, put business logic under `service`, and use repositories for DB access.
-- Frontend: add pages/components under `HRMS_Frontend/src/pages` and `HRMS_Frontend/src/components`. Centralize API calls in `HRMS_Frontend/src/lib/api.ts` and manage server state with TanStack Query.
+- **Auth:** `POST /api/auth/login`, `POST /api/auth/change-password`
+- **Employees:** `GET /api/employees`, `GET /api/employees/{id}`, `GET /api/employees/statistics`
+- **Attendance:** `POST /api/attendance/check-in`, `PATCH /api/attendance/check-out`, `GET /api/attendance/today/all`
+- **Leave:** `GET /api/leave-applications`, `POST /api/leave-applications`, `PATCH /api/leave-applications/{id}/approve|reject`
+- **Payroll:** Payrun generation, salary components, CSV export
+- **HR Policy AI (RAG):**
+  - `POST /api/ai/policies/ingest` (`ADMIN`, `HR_MANAGER`) — upload & index PDF with role scope (`ALL`, `ADMIN`, `HR_MANAGER`, `PAYROLL_OFFICER`, `EMPLOYEE`)
+  - `GET /api/ai/policies` — list policies visible to the caller's role
+  - `GET /api/ai/ask?query=...` — ask grounded policy questions scoped to the caller's role
 
-Suggested improvements
+---
 
-- Add a SQL seed script to populate test data (admin user, few employees and sample attendance for today).
-- Add integration tests that exercise critical API endpoints (e.g., attendance endpoints used by dashboard).
-- Provide a `.env.example` for both backend and frontend with the required variables.
-
-If you'd like I can:
-
-- Add a small seed SQL script and a data loader.
-- Add an example `.env` files for frontend and backend.
-- Implement the dashboard percent-change calculation with a backend query.
-
-Architecture diagrams
-
-1) High-level architecture (see `docs/architecture-flow.svg`)
-
-  - Frontend (Vite + React) → calls REST API endpoints under `/api/*`.
-  - Backend (Spring Boot): controllers receive requests, invoke services, which call repositories to persist/read from PostgreSQL.
-  - The `docs/architecture-flow.svg` file in the `docs/` folder contains a visual diagram for the main request flow and an example attendance dataflow.
-
-2) Dataflow example: Attendance check-in
-
- - User clicks "Check In" in the frontend.
- - Frontend POSTs to `POST /api/attendance/check-in` with Authorization header (Bearer token).
- - `AttendanceController.checkIn` resolves the authenticated `Employee`, delegates to `AttendanceService.checkIn`.
- - `AttendanceService` creates an `Attendance` entity with check-in time and persists via `AttendanceRepository`.
- - Frontend invalidates related TanStack Query caches (`attendance-today`, `attendance-history`) and updates the UI.
-
-Files added
-
-- `docs/architecture-flow.svg` — simple SVG diagram showing component interactions and attendance dataflow.
-
-- `docs/er-diagram.svg` — ER diagram (simplified) created from the long ER diagram you provided.
-
-- `docs/workzen_hrms ER-Diagram.png` — the original, high-resolution ER diagram (included as you requested). It is embedded below for convenience.
+## Architecture & ER Diagram
 
 ![WorkZen HRMS ER Diagram](docs/workzen_hrms%20ER-Diagram.png)
 
 ---
 
-_Last updated: 2025-11-09_
+## Security Notes
+
+- All secrets (`DB_PASSWORD`, `JWT_SECRET`, API keys, mail credentials) are externalized via environment variables and excluded via `.gitignore`.
+- Plaintext password logging has been removed from `EmployeeService` and `AuthController`.
+- Debug `EmailTestController` is gated to the `dev` profile.
+- Frontend contains zero `console.*` debug output.

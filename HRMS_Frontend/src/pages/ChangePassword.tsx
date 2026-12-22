@@ -11,6 +11,8 @@ import { useAuth } from '@/contexts/AuthContext';
 
 import axios from 'axios';
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8081/api';
+
 export default function ChangePassword() {
   const navigate = useNavigate();
   const { token, user, isAuthenticated } = useAuth();
@@ -22,10 +24,7 @@ export default function ChangePassword() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   
   useEffect(() => {
-    console.log('ChangePassword - Auth Status:', { isAuthenticated, token: token ? 'exists' : 'null', user });
-    console.log('User email:', user?.email);
     if (!user) {
-      console.log('No user info, redirecting to login');
       navigate('/login');
     }
   }, [user, navigate]);
@@ -113,17 +112,8 @@ export default function ChangePassword() {
         email: user?.email || '', // Include email for first-time login users
       };
 
-      console.log('Password change request:', {
-        email: requestData.email,
-        hasCurrentPassword: !!requestData.currentPassword,
-        currentPasswordLength: requestData.currentPassword?.length,
-        hasNewPassword: !!requestData.newPassword,
-        hasToken: !!token,
-        user: user,
-      });
-
       await axios.post(
-        'http://localhost:8081/api/auth/change-password',
+        `${API_BASE_URL}/auth/change-password`,
         requestData,
         {
           headers: {
@@ -184,9 +174,9 @@ export default function ChangePassword() {
           <CardDescription className="text-center">
             {user?.firstName}, please set a new secure password
             {user?.email && (
-              <div className="mt-1 text-xs">
+              <span className="mt-1 block text-xs">
                 Account: <strong>{user.email}</strong>
-              </div>
+              </span>
             )}
           </CardDescription>
         </CardHeader>

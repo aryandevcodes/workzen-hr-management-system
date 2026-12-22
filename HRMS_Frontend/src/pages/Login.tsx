@@ -44,38 +44,27 @@ export default function Login() {
 
   const onSubmit = (data: LoginFormValues) => {
     setIsLoading(true);
-    console.log('Login attempt:', data.email);
 
     authApi.login(data as LoginRequest)
       .then((response) => {
-
-        console.log('Login response:', response);
-        console.log('Login response received:', response);
-        
-        // Store refresh token
         if (response.refreshToken) {
           localStorage.setItem('refreshToken', response.refreshToken);
         }
-        
-        // Update auth context
+
         login(response.accessToken, response.user);
-        console.log('Auth context updated');
-        
+
         toast({
           title: 'Login successful',
           description: `Welcome back, ${response.user.firstName}!`,
         });
 
-        // Check if first login - redirect to change password
         if (response.isFirstLogin) {
-          console.log('First login detected, redirecting to change password');
           navigate('/change-password', { replace: true });
         } else {
           navigate('/', { replace: true });
         }
       })
       .catch((error) => {
-        console.error('Login error:', error);
         if (error instanceof ApiError) {
           toast({
             title: 'Login failed',
@@ -93,15 +82,21 @@ export default function Login() {
       .finally(() => {
         setIsLoading(false);
       });
-  };  return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <Card className="w-full max-w-md">
-        <CardHeader className="space-y-1 text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary">
-            <Building2 className="h-8 w-8 text-primary-foreground" />
+  };
+
+  return (
+    <div className="aurora-bg relative flex min-h-screen items-center justify-center overflow-hidden p-4">
+      <div className="pointer-events-none absolute -top-24 left-1/4 h-72 w-72 rounded-full bg-blue-500/30 blur-3xl" />
+      <div className="pointer-events-none absolute bottom-10 right-1/4 h-80 w-80 rounded-full bg-cyan-400/25 blur-3xl" />
+      <Card className="relative z-10 w-full max-w-md border-white/20 !bg-slate-900/50 text-white shadow-[0_24px_64px_-12px_rgba(0,0,0,0.55)] backdrop-blur-2xl">
+        <CardHeader className="space-y-2 text-center">
+          <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-400 to-cyan-400 text-slate-950 shadow-lg shadow-blue-500/30">
+            <Building2 className="h-7 w-7" />
           </div>
-          <CardTitle className="text-2xl font-bold">HRMS Portal</CardTitle>
-          <CardDescription>Enter your credentials to access the system</CardDescription>
+          <CardTitle className="text-2xl font-bold tracking-tight text-white">WorkZen HRMS</CardTitle>
+          <CardDescription className="text-slate-200/85">
+            Sign in to access payroll, workforce &amp; AI policy tools
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -111,11 +106,16 @@ export default function Login() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
+                    <FormLabel className="text-slate-100">Work Email</FormLabel>
                     <FormControl>
-                      <Input placeholder="admin@company.com" type="email" {...field} />
+                      <Input
+                        placeholder="admin@workzen.com"
+                        type="email"
+                        className="border-white/25 bg-white/15 text-white placeholder:text-slate-300/70 focus-visible:bg-white/20 focus-visible:ring-cyan-400"
+                        {...field}
+                      />
                     </FormControl>
-                    <FormMessage />
+                    <FormMessage className="text-rose-200" />
                   </FormItem>
                 )}
               />
@@ -124,15 +124,24 @@ export default function Login() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Password</FormLabel>
+                    <FormLabel className="text-slate-100">Password</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter your password" type="password" {...field} />
+                      <Input
+                        placeholder="Enter your password"
+                        type="password"
+                        className="border-white/25 bg-white/15 text-white placeholder:text-slate-300/70 focus-visible:bg-white/20 focus-visible:ring-cyan-400"
+                        {...field}
+                      />
                     </FormControl>
-                    <FormMessage />
+                    <FormMessage className="text-rose-200" />
                   </FormItem>
                 )}
               />
-              <Button type="submit" className="w-full" disabled={isLoading}>
+              <Button
+                type="submit"
+                className="w-full rounded-xl bg-gradient-to-r from-blue-500 to-cyan-500 font-semibold text-white shadow-lg shadow-blue-500/30 transition hover:from-blue-400 hover:to-cyan-400"
+                disabled={isLoading}
+              >
                 {isLoading ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -144,16 +153,15 @@ export default function Login() {
               </Button>
             </form>
           </Form>
-          
-          <div className="mt-4 text-center text-sm">
-            <p className="text-muted-foreground">
+
+          <div className="mt-5 text-center text-sm">
+            <p className="text-slate-200/80">
               Don't have an account?{' '}
-              <Link to="/signup" className="text-primary hover:underline font-medium">
+              <Link to="/signup" className="font-semibold text-cyan-300 hover:text-cyan-200 hover:underline">
                 Sign Up
               </Link>
             </p>
           </div>
-
         </CardContent>
       </Card>
     </div>

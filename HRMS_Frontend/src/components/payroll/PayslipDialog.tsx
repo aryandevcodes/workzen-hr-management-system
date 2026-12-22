@@ -18,8 +18,6 @@ interface PayslipDialogProps {
 export function PayslipDialog({ open, onOpenChange, employee, selectedMonth, selectedYear }: PayslipDialogProps) {
   const { toast } = useToast();
   
-  console.log('PayslipDialog rendered:', { open, employee, selectedMonth, selectedYear });
-  
   // Calculate salary components
   const basicSalary = employee?.basicSalary || 50000;
   const allowances = basicSalary * 0.3;
@@ -75,8 +73,7 @@ export function PayslipDialog({ open, onOpenChange, employee, selectedMonth, sel
         title: 'Success',
         description: 'Payslip PDF generated successfully',
       });
-    } catch (error) {
-      console.error('Error generating PDF:', error);
+    } catch {
       toast({
         title: 'Error',
         description: 'Failed to generate PDF',

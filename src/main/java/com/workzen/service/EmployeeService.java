@@ -59,13 +59,11 @@ public class EmployeeService {
         String temporaryPassword;
         if (employee.getPassword() == null || employee.getPassword().trim().isEmpty()) {
             temporaryPassword = passwordGenerator.generateTemporaryPassword();
-            logger.info("Generated temporary password for {}: {} (length: {})", 
-                employee.getEmail(), temporaryPassword, temporaryPassword.length());
+            logger.info("Generated temporary password for {}", employee.getEmail());
             employee.setPassword(passwordEncoder.encode(temporaryPassword));
         } else {
             temporaryPassword = employee.getPassword();
-            logger.info("Using provided password for {}: {} (length: {})", 
-                employee.getEmail(), temporaryPassword, temporaryPassword.length());
+            logger.info("Using provided password for {}", employee.getEmail());
             employee.setPassword(passwordEncoder.encode(temporaryPassword));
         }
         logger.info("Password encoded and set for {}", employee.getEmail());
@@ -82,8 +80,7 @@ public class EmployeeService {
             );
             
             // Send comprehensive welcome email with credentials
-            logger.info("Sending welcome email to {} with temporary password: {}", 
-                savedEmployee.getEmail(), temporaryPassword);
+            logger.info("Sending welcome email to {}", savedEmployee.getEmail());
             emailService.sendWelcomeEmailWithCredentials(
                 savedEmployee.getEmail(),
                 savedEmployee.getFirstName() + " " + savedEmployee.getLastName(),

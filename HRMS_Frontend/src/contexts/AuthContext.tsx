@@ -42,8 +42,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         const parsedUser = JSON.parse(storedUser);
         setToken(storedToken);
         setUser(parsedUser);
-      } catch (error) {
-        console.error('Failed to parse stored user:', error);
+      } catch {
         localStorage.removeItem('accessToken');
         localStorage.removeItem('user');
       }

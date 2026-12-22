@@ -84,7 +84,6 @@ export default function Settings() {
   });
 
   const onPreferencesSubmit = (data: PreferencesFormValues) => {
-    console.log('Preferences:', data);
     localStorage.setItem('userPreferences', JSON.stringify(data));
     toast({
       title: 'Preferences saved',
@@ -92,16 +91,14 @@ export default function Settings() {
     });
   };
 
-  const onWorkSubmit = (data: WorkSettingsFormValues) => {
-    console.log('Work settings:', data);
+  const onWorkSubmit = (_data: WorkSettingsFormValues) => {
     toast({
       title: 'Settings saved',
       description: 'Work policy settings have been updated successfully.',
     });
   };
 
-  const onNotificationSubmit = (data: NotificationSettingsFormValues) => {
-    console.log('Notification settings:', data);
+  const onNotificationSubmit = (_data: NotificationSettingsFormValues) => {
     toast({
       title: 'Settings saved',
       description: 'Notification preferences have been updated successfully.',
@@ -109,7 +106,7 @@ export default function Settings() {
   };
 
   return (
-    <div className="space-y-6 bg-pink-70 min-h-screen">
+    <div className="space-y-6 min-h-screen">
       <div>
         <h1 className="text-3xl font-bold">Settings</h1>
         <p className="text-muted-foreground">Manage your application preferences and notification settings</p>

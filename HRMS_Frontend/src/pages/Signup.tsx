@@ -141,7 +141,6 @@ export default function Signup() {
         navigate('/login');
       }, 2000);
     } catch (error: any) {
-      console.error('Signup error:', error);
       toast({
         title: 'Registration failed',
         description: error.message || 'An unexpected error occurred. Please try again.',

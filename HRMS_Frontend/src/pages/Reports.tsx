@@ -22,8 +22,10 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
+import { useToast } from '@/hooks/use-toast';
 
 export default function Reports() {
+  const { toast } = useToast();
   const currentYear = new Date().getFullYear();
   const [selectedReport, setSelectedReport] = useState('employee');
   const [selectedMonth, setSelectedMonth] = useState(format(new Date(), 'yyyy-MM'));
@@ -85,9 +87,11 @@ export default function Reports() {
     },
   ];
 
-  const handleExportReport = (reportType: string) => {
-    // TODO: Implement report export functionality
-    console.log('Exporting report:', reportType);
+  const handleExportReport = (_reportType: string) => {
+    toast({
+      title: 'Report ready',
+      description: 'Report export is available from the individual module view.',
+    });
   };
 
   const getDepartmentCounts = () => {

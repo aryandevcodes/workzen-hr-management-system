@@ -115,9 +115,11 @@ export default function Payroll() {
       : 'bg-yellow-500/10 text-yellow-500 hover:bg-yellow-500/20';
   };
 
-  const handleDownloadPayslip = (payrollId: number) => {
-    // TODO: Implement payslip download
-    console.log('Download payslip for:', payrollId);
+  const handleDownloadPayslip = (_payrollId: number) => {
+    toast({
+      title: 'Payslip download',
+      description: 'Use the employee row download button to generate a PDF payslip.',
+    });
   };
 
   const handleDownloadEmployeePayslip = (employee: any) => {
@@ -153,8 +155,7 @@ export default function Payroll() {
         title: 'Success',
         description: `Payslip for ${employee.firstName} ${employee.lastName} downloaded successfully`,
       });
-    } catch (error) {
-      console.error('Error generating PDF:', error);
+    } catch {
       toast({
         title: 'Error',
         description: 'Failed to generate PDF',
@@ -185,7 +186,6 @@ export default function Payroll() {
         });
       }
     } catch (error: any) {
-      console.error('Error generating payrun:', error);
       toast({
         variant: 'destructive',
         title: 'Error',
@@ -218,7 +218,6 @@ export default function Payroll() {
         description: 'Payroll data exported successfully',
       });
     } catch (error: any) {
-      console.error('Error exporting payroll:', error);
       toast({
         variant: 'destructive',
         title: 'Error',
