@@ -88,6 +88,9 @@ public class AuthController {
         return ResponseEntity.ok(response);
     }
     
+    @org.springframework.beans.factory.annotation.Value("${app.signup.enabled:false}")
+    private boolean signupEnabled;
+
     @PostMapping(value = "/signup", consumes = "multipart/form-data")
     public ResponseEntity<AuthenticationResponse> signup(
             @RequestParam("companyName") String companyName,
@@ -99,6 +102,10 @@ public class AuthController {
             @RequestParam(value = "role", required = false, defaultValue = "HR_MANAGER") String roleParam,
             @RequestParam(value = "logo", required = false) MultipartFile logo
     ) {
+        // Public signup creates privileged accounts, so it is off unless explicitly enabled.
+        if (!signupEnabled) {
+            return ResponseEntity.status(org.springframework.http.HttpStatus.FORBIDDEN).build();
+        }
         try {
             // Parse and validate role - only HR_MANAGER and ADMIN are allowed for signup
             Role role;
