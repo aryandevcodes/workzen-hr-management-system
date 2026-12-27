@@ -1,6 +1,14 @@
 # WorkZen HRMS
 
-**WorkZen** is a full-stack **Human Resource Management System (HRMS)** built with **Java 21, Spring Boot 3.5, Spring AI, PostgreSQL (`pgvector`), React 18, TypeScript, and Tailwind CSS** featuring a modern **glassmorphism UI**, **4-role RBAC**, Indian payroll & TDS computation, and an **RBAC-scoped HR Policy AI Assistant (RAG)**.
+**WorkZen** is a full-stack **Human Resource Management System (HRMS)** built with **Java 21, Spring Boot 3.5.7, Spring AI 1.0.0, PostgreSQL (`pgvector`), React 18.3, TypeScript 5.8, and Tailwind CSS** featuring a modern **glassmorphism UI**, **4-role RBAC**, Indian payroll & TDS computation, and an **RBAC-scoped HR Policy AI Assistant (RAG)**.
+
+[![CI](https://github.com/aryandevcodes/workzen-hr-management-system/actions/workflows/ci.yml/badge.svg)](https://github.com/aryandevcodes/workzen-hr-management-system/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![Java 21](https://img.shields.io/badge/Java-21-007396?logo=openjdk&logoColor=white)
+![Spring Boot 3.5.7](https://img.shields.io/badge/Spring%20Boot-3.5.7-6DB33F?logo=springboot&logoColor=white)
+![Spring AI 1.0.0](https://img.shields.io/badge/Spring%20AI-1.0.0-6DB33F?logo=spring&logoColor=white)
+![PostgreSQL pgvector](https://img.shields.io/badge/PostgreSQL-pgvector-316192?logo=postgresql&logoColor=white)
+![React 18.3](https://img.shields.io/badge/React-18.3-61DAFB?logo=react&logoColor=061B2B)
 
 > Finalist — **IIT Gandhinagar × Odoo Hackathon 2025**
 
@@ -18,6 +26,19 @@
 
 ---
 
+## RBAC-Scoped HR Policy RAG Pipeline
+
+```mermaid
+flowchart LR
+    PDF["HR Policy PDF<br/>(ADMIN / HR_MANAGER)"] --> PDFBOX["Apache PDFBox 3.0.4<br/>+ TextChunker"]
+    PDFBOX --> EMB["Gemini Embeddings<br/>(gemini-embedding-001 · 768d)"]
+    EMB --> VEC[("PostgreSQL pgvector<br/>with allowedRole metadata")]
+    Q["User Question<br/>(JWT Role)"] --> FILTER["Role-Filtered Retrieval<br/>(allowedRole IN ['ALL', role])"]
+    VEC --> FILTER --> LLM["Groq OpenAI-Compatible LLM"] --> ANS["Grounded Answer<br/>(XSS-safe Markdown)"]
+```
+
+---
+
 ## Key Features
 
 - **Glassmorphic SaaS Interface:** Frosted-glass cards, translucent top bar, dark gradient glass sidebar, ambient aurora login canvas, and responsive layouts with **zero console noise** and form validation via `react-hook-form` + `zod`.
@@ -27,7 +48,7 @@
   - Strict role-filtered retrieval (`allowedRole in ['ALL', role]`; `ADMIN` sees all) so restricted documents never leak to unauthorized roles in either the UI or vector search.
   - Grounded LLM answers rendered with an XSS-safe formatter supporting headings, bullet lists, inline code, and styled Markdown tables.
 - **Role-Based Access Control (4 Roles):** `ADMIN`, `HR_MANAGER`, `PAYROLL_OFFICER`, and `EMPLOYEE`, enforced across JWT authentication, Spring Security endpoints, and sidebar navigation.
-- **Workforce & Operations:** Employee onboarding, attendance check-in/check-out with live header status indicator, leave approvals (`leave_year` schema-safe balances), performance reviews, and reporting.
+- **Workforce & Operations:** Employee onboarding, departments & designations, attendance check-in/check-out with live header status indicator, leave approvals (`leave_year` schema-safe balances), performance reviews, file management, and reporting.
 - **Indian Payroll & TDS Engine:** Configurable salary components (Basic, HRA, allowances, PF), tax-slab TDS calculations, payrun generation, CSV export, and client-side PDF payslips.
 - **13 Relational JPA Entities** including `HrPolicyDocument` for RAG policy metadata.
 
@@ -37,8 +58,8 @@
 
 - **Backend:** Java 21, Spring Boot 3.5.7, Spring Security 6 (JWT), Spring Data JPA / Hibernate, Spring AI 1.0.0 (`pgvector` + OpenAI-compatible chat via Groq), Apache PDFBox 3.0.4, Maven
 - **Database:** PostgreSQL 15+ / Supabase with `pgvector` (H2 used strictly for `test` scope)
-- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, shadcn/ui, TanStack Query, React Hook Form, Zod, Axios
-- **Testing:** JUnit 5, Mockito (`./mvnw test` — 11 tests passing)
+- **Frontend:** React 18.3, TypeScript 5.8, Vite 5.4, Tailwind CSS 3.4, shadcn/ui, TanStack Query, React Hook Form, Zod, Axios
+- **Testing & CI:** JUnit 5, Mockito (`./mvnw test`), GitHub Actions CI (`ci.yml` — JDK 21 Maven build)
 
 ---
 
@@ -46,10 +67,12 @@
 
 ```text
 workzen-hr-management-system/
+├── .github/workflows/ci.yml # JDK 21 Maven CI workflow
 ├── src/main/java/com/workzen/
-│   ├── ai/                  # Spring AI RAG (controllers, services, GeminiEmbeddingModel, TextChunker)
+│   ├── ai/                  # Spring AI RAG (HrPolicyAiController, GeminiEmbeddingModel, TextChunker)
 │   ├── config/              # SecurityConfig (env-driven CORS), DataInitializer (!test profile)
-│   ├── controller/          # REST controllers (auth, employees, attendance, leave, payroll, reviews)
+│   ├── controller/          # Auth, AuthRefresh, Employee, Department, Designation, Attendance,
+│   │                        # LeaveApplication, LeaveBalance, LeaveType, Payroll, Performance, File, EmailTest
 │   ├── entity/              # 13 JPA entities (incl. HrPolicyDocument)
 │   ├── repository/          # Spring Data JPA repositories
 │   └── service/             # Business logic & NoOpEmailService fallback
@@ -64,7 +87,8 @@ workzen-hr-management-system/
 │   ├── screenshots/         # UI screenshots embedded in README
 │   ├── workzen_hrms ER-Diagram.png
 │   └── *.pdf                # Sample HR policy PDFs for RAG testing
-└── .env.example             # Environment variable template (never commit .env)
+├── .env.example             # Environment variable template (never commit .env)
+└── LICENSE                  # MIT License
 ```
 
 ---
@@ -123,10 +147,10 @@ npm run build
 
 ## Key API Summary
 
-- **Auth:** `POST /api/auth/login`, `POST /api/auth/change-password`
-- **Employees:** `GET /api/employees`, `GET /api/employees/{id}`, `GET /api/employees/statistics`
+- **Auth:** `POST /api/auth/login`, `POST /api/auth/change-password`, token refresh (`AuthRefreshController`)
+- **Employees & Org:** `GET /api/employees`, `GET /api/employees/{id}`, `GET /api/employees/statistics`, departments & designations
 - **Attendance:** `POST /api/attendance/check-in`, `PATCH /api/attendance/check-out`, `GET /api/attendance/today/all`
-- **Leave:** `GET /api/leave-applications`, `POST /api/leave-applications`, `PATCH /api/leave-applications/{id}/approve|reject`
+- **Leave:** `GET /api/leave-applications`, `POST /api/leave-applications`, `PATCH /api/leave-applications/{id}/approve|reject`, leave types & balances
 - **Payroll:** Payrun generation, salary components, CSV export
 - **HR Policy AI (RAG):**
   - `POST /api/ai/policies/ingest` (`ADMIN`, `HR_MANAGER`) — upload & index PDF with role scope (`ALL`, `ADMIN`, `HR_MANAGER`, `PAYROLL_OFFICER`, `EMPLOYEE`)
@@ -143,7 +167,14 @@ npm run build
 
 ## Security Notes
 
+- **Public signup is disabled by default** — new accounts are provisioned by authorized administrators.
 - All secrets (`DB_PASSWORD`, `JWT_SECRET`, API keys, mail credentials) are externalized via environment variables and excluded via `.gitignore`.
 - Plaintext password logging has been removed from `EmployeeService` and `AuthController`.
 - Debug `EmailTestController` is gated to the `dev` profile.
 - Frontend contains zero `console.*` debug output.
+
+---
+
+## License
+
+Licensed under the [MIT License](LICENSE).
